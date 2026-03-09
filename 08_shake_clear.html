@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shake to Clear</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        .item {
+            width: 100px;
+            height: 100px;
+            background: #007bff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px;
+            float: left;
+            transition: transform 1s ease, opacity 1s ease;
+        }
+        .item.fall {
+            transform: translateY(100vh);
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="item">1</div>
+    <div class="item">2</div>
+    <div class="item">3</div>
+    <div class="item">4</div>
+    <div class="item">5</div>
+    <div class="item">6</div>
+    <div class="item">7</div>
+    <div class="item">8</div>
+    <div class="item">9</div>
+    <div class="item">10</div>
+    <script>
+        let lastX = 0;
+        let lastTime = 0;
+        let shakeCount = 0;
+        const shakeThreshold = 50; // pixels per second
+        const shakeDuration = 500; // ms
+
+        document.addEventListener('mousemove', (e) => {
+            const currentTime = Date.now();
+            const deltaTime = currentTime - lastTime;
+            const deltaX = e.clientX - lastX;
+
+            if (deltaTime > 0) {
+                const velocity = Math.abs(deltaX) / deltaTime * 1000; // px/s
+                if (velocity > shakeThreshold) {
+                    shakeCount++;
+                    if (shakeCount > 5) { // detect shake
+                        clearItems();
+                        shakeCount = 0;
+                    }
+                } else {
+                    shakeCount = Math.max(0, shakeCount - 1);
+                }
+            }
+
+            lastX = e.clientX;
+            lastTime = currentTime;
+        });
+
+        function clearItems() {
+            const items = document.querySelectorAll('.item');
+            items.forEach(item => {
+                item.classList.add('fall');
+            });
+        }
+    </script>
+</body>
+</html>

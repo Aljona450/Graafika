@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dragging Physics</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #222;
+            overflow: hidden;
+        }
+
+        #dragger {
+            width: 80px;
+            height: 80px;
+            background: #ff4081;
+            border-radius: 12px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            cursor: grab;
+            will-change: left, top; /* we'll animate via left/top in JS */
+        }
+
+        #dragger.grabbing {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body>
+
+<div id="dragger"></div>
+
+<script>
+(function() {
+    const dragger = document.getElementById('dragger');
+    let isDragging = false;
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let currentX = targetX;
+    let currentY = targetY;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    // set starting position based on center values
+    dragger.style.left = currentX + 'px';
+    dragger.style.top = currentY + 'px';
+
+    function onMouseDown(e) {
+        isDragging = true;
+        dragger.classList.add('grabbing');
+        offsetX = e.clientX - currentX;
+        offsetY = e.clientY - currentY;
+    }
+
+    function onMouseMove(e) {
+        if (!isDragging) return;
+        // set new target based on cursor position minus initial offset
+        targetX = e.clientX - offsetX;
+        targetY = e.clientY - offsetY;
+    }
+
+    function onMouseUp() {
+        isDragging = false;
+        dragger.classList.remove('grabbing');
+    }
+
+    function animate() {
+        // simple easing towards target for inertia
+        const easing = 0.15;
+        currentX += (targetX - currentX) * easing;
+        currentY += (targetY - currentY) * easing;
+
+        // update CSS left/top while keeping transform centering
+        dragger.style.left = currentX + 'px';
+        dragger.style.top = currentY + 'px';
+
+        requestAnimationFrame(animate);
+    }
+
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+    document.addEventListener('mouseleave', onMouseUp);
+
+    animate();
+})();
+</script>
+
+</body>
+</html>

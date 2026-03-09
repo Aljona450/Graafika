@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magnetic Buttons</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f0f0f0;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <button id="magnetic-btn">Magnetic Button</button>
+    <script>
+        const button = document.getElementById('magnetic-btn');
+        const threshold = 100; // distance in pixels
+        const strength = 0.3; // how strong the attraction
+
+        let buttonRect = button.getBoundingClientRect();
+        let buttonCenterX = buttonRect.left + buttonRect.width / 2;
+        let buttonCenterY = buttonRect.top + buttonRect.height / 2;
+
+        document.addEventListener('mousemove', (e) => {
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+
+            const dx = mouseX - buttonCenterX;
+            const dy = mouseY - buttonCenterY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < threshold) {
+                const offsetX = dx * strength;
+                const offsetY = dy * strength;
+                button.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+            } else {
+                button.style.transform = 'translate(0px, 0px)';
+            }
+        });
+
+        // Update button position on resize
+        window.addEventListener('resize', () => {
+            buttonRect = button.getBoundingClientRect();
+            buttonCenterX = buttonRect.left + buttonRect.width / 2;
+            buttonCenterY = buttonRect.top + buttonRect.height / 2;
+        });
+    </script>
+</body>
+</html>

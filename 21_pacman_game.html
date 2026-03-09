@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pac-Man Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #3d0066;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            color: #fff;
+        }
+        h1 {
+            margin: 0 0 10px 0;
+        }
+        #score-display {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        #gameCanvas {
+            background: #1a0033;
+            border: 2px solid #b366ff;
+            display: block;
+        }
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(26, 0, 51, 0.9);
+            color: #b366ff;
+            padding: 30px;
+            border: 3px solid #b366ff;
+            text-align: center;
+            font-size: 32px;
+            display: none;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+<h1>PAC-MAN GAME</h1>
+<div id="score-display">Score: 0</div>
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+<div id="gameOver">GAME OVER<br><small>Press R to Restart</small></div>
+
+<script>
+(function() {
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreDisplay = document.getElementById('score-display');
+    const gameOverDiv = document.getElementById('gameOver');
+
+    // Game variables
+    const gridSize = 50;
+    const cols = Math.floor(canvas.width / gridSize);
+    const rows = Math.floor(canvas.height / gridSize);
+    let score = 0;
+    let gameOver = false;
+    let pacmanFrameCounter = 0; // Control Pac-Man movement speed
+    let ghostFrameCounter = 0; // Control ghost movement speed
+
+    // Pac-Man
+    const pacman = {
+        x: 5,
+        y: 5,
+        nextX: 5,
+        nextY: 5,
+        speed: 1,
+        img: new Image()
+    };
+    pacman.img.src = 'pacman.png';
+
+    // Ghosts
+    const ghosts = [
+        { x: Math.floor(cols / 2), y: 5, img: new Image(), color: '#ff0000' },
+        { x: Math.floor(cols / 2) + 2, y: 5, img: new Image(), color: '#ffb6c1' },
+        { x: Math.floor(cols / 2) - 2, y: 5, img: new Image(), color: '#00ffff' },
+        { x: Math.floor(cols / 2), y: 7, img: new Image(), color: '#ffba55' }
+    ];
+    ghosts[0].img.src = 'ghost1.png';
+    ghosts[1].img.src = 'ghost2.png';
+    ghosts[2].img.src = 'ghost3.png';
+    ghosts[3].img.src = 'ghost4.png';
+
+    // Food (pellets)
+    let food = [];
+    function initFood() {
+        food = [];
+        for (let y = 1; y < rows - 1; y++) {
+            for (let x = 1; x < cols - 1; x++) {
+                // Don't place food in starting area
+                if (Math.abs(x - pacman.x) > 3 || Math.abs(y - pacman.y) > 3) {
+                    if (Math.random() > 0.8) {
+                        food.push({ x, y, eaten: false });
+                    }
+                }
+            }
+        }
+    }
+    initFood();
+
+    // Keyboard input
+    const keys = {};
+    document.addEventListener('keydown', (e) => {
+        keys[e.key] = true;
+        if (e.key.toLowerCase() === 'r' && gameOver) {
+            resetGame();
+        }
+    });
+    document.addEventListener('keyup', (e) => {
+        keys[e.key] = false;
+    });
+
+    // Update Pac-Man position
+    function updatePacman() {
+        if (keys['ArrowUp'] || keys['w']) pacman.nextY = pacman.y - 1;
+        if (keys['ArrowDown'] || keys['s']) pacman.nextY = pacman.y + 1;
+        if (keys['ArrowLeft'] || keys['a']) pacman.nextX = pacman.x - 1;
+        if (keys['ArrowRight'] || keys['d']) pacman.nextX = pacman.x + 1;
+
+        // Boundary check
+        if (pacman.nextX >= 0 && pacman.nextX < cols) pacman.x = pacman.nextX;
+        if (pacman.nextY >= 0 && pacman.nextY < rows) pacman.y = pacman.nextY;
+    }
+
+    // Simple AI for ghosts (chase Pac-Man)
+    function updateGhosts() {
+        ghosts.forEach(ghost => {
+            // Random chance to move or chase Pac-Man
+            if (Math.random() > 0.7) {
+                const dx = Math.sign(pacman.x - ghost.x);
+                const dy = Math.sign(pacman.y - ghost.y);
+                
+                if (Math.random() > 0.5) {
+                    ghost.x += dx;
+                } else {
+                    ghost.y += dy;
+                }
+            } else {
+                // Random movement
+                const random = Math.random();
+                if (random > 0.75) ghost.x += (Math.random() > 0.5 ? 1 : -1);
+                else if (random > 0.5) ghost.y += (Math.random() > 0.5 ? 1 : -1);
+            }
+
+            // Boundary check
+            ghost.x = Math.max(0, Math.min(ghost.x, cols - 1));
+            ghost.y = Math.max(0, Math.min(ghost.y, rows - 1));
+        });
+    }
+
+    // Check for food collection
+    function checkFoodCollision() {
+        food.forEach(f => {
+            if (f.x === pacman.x && f.y === pacman.y && !f.eaten) {
+                f.eaten = true;
+                score += 10;
+                scoreDisplay.textContent = `Score: ${score}`;
+            }
+        });
+    }
+
+    // Check for ghost collision (game over)
+    function checkGhostCollision() {
+        ghosts.forEach(ghost => {
+            if (ghost.x === pacman.x && ghost.y === pacman.y) {
+                gameOver = true;
+                gameOverDiv.style.display = 'block';
+            }
+        });
+    }
+
+    // Reset game
+    function resetGame() {
+        pacman.x = 5;
+        pacman.y = 5;
+        pacman.nextX = 5;
+        pacman.nextY = 5;
+        score = 0;
+        gameOver = false;
+        gameOverDiv.style.display = 'none';
+        scoreDisplay.textContent = `Score: ${score}`;
+        ghosts.forEach((ghost, i) => {
+            ghost.x = Math.floor(cols / 2) + (i % 2 === 0 ? 2 : -2);
+            ghost.y = 5 + Math.floor(i / 2);
+        });
+        initFood();
+    }
+
+    // Draw game
+    function draw() {
+        // Clear canvas
+        ctx.fillStyle = '#1a0033';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Draw grid
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 0.5;
+        for (let x = 0; x <= cols; x++) {
+            ctx.beginPath();
+            ctx.moveTo(x * gridSize, 0);
+            ctx.lineTo(x * gridSize, canvas.height);
+            ctx.stroke();
+        }
+        for (let y = 0; y <= rows; y++) {
+            ctx.beginPath();
+            ctx.moveTo(0, y * gridSize);
+            ctx.lineTo(canvas.width, y * gridSize);
+            ctx.stroke();
+        }
+
+        // Draw food
+        ctx.fillStyle = '#ffff99';
+        food.forEach(f => {
+            if (!f.eaten) {
+                ctx.fillRect(f.x * gridSize + 8, f.y * gridSize + 8, 4, 4);
+            }
+        });
+
+        // Draw Pac-Man
+        if (pacman.img.complete) {
+            ctx.drawImage(pacman.img, pacman.x * gridSize, pacman.y * gridSize, gridSize, gridSize);
+        } else {
+            ctx.fillStyle = '#ffff00';
+            ctx.fillRect(pacman.x * gridSize, pacman.y * gridSize, gridSize, gridSize);
+        }
+
+        // Draw ghosts
+        ghosts.forEach((ghost, i) => {
+            if (ghost.img.complete) {
+                ctx.drawImage(ghost.img, ghost.x * gridSize, ghost.y * gridSize, gridSize, gridSize);
+            } else {
+                ctx.fillStyle = ghost.color;
+                ctx.fillRect(ghost.x * gridSize, ghost.y * gridSize, gridSize, gridSize);
+            }
+        });
+    }
+
+    // Game loop
+    function gameLoop() {
+        pacmanFrameCounter++;
+        ghostFrameCounter++;
+        
+        if (!gameOver) {
+            if (pacmanFrameCounter % 6 === 0) { // Update Pac-Man every 6 frames (slower)
+                updatePacman();
+            }
+            if (ghostFrameCounter % 12 === 0) { // Update ghosts every 12 frames (even slower)
+                updateGhosts();
+            }
+            checkFoodCollision();
+            checkGhostCollision();
+        }
+        draw();
+        requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+})();
+</script>
+
+</body>
+</html>

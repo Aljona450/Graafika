@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Shadow Follow</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #111;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 6rem;
+            color: #fff;
+            text-align: center;
+            transition: text-shadow 0.1s ease;
+            display: inline-block; /* ensure bounding rect fits text */
+        }
+    </style>
+</head>
+<body>
+
+<h1 id="heading">FOLLOW THE SUN</h1>
+
+<script>
+(function(){
+    const heading = document.getElementById('heading');
+    const strength = 30; // shadow distance
+
+    function onMouseMove(e) {
+        const rect = heading.getBoundingClientRect();
+        const x = e.clientX - (rect.left + rect.width / 2);
+        const y = e.clientY - (rect.top + rect.height / 2);
+        // invert direction: shadow on opposite side of cursor
+        const dx = -x/strength;
+        const dy = -y/strength;
+        heading.style.textShadow = `${dx}px ${dy}px 10px rgba(255,255,255,0.6)`;
+        // debug
+        console.log('shadow', dx.toFixed(1), dy.toFixed(1));
+    }
+
+    document.addEventListener('mousemove', onMouseMove);
+})();
+</script>
+
+</body>
+</html>

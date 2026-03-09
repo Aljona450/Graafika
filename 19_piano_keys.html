@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key-Sound Piano</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #222;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        h1 {
+            font-size: 48px;
+        }
+        p {
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Key-Sound Piano</h1>
+<p>Press any key on your keyboard to play a random sound!</p>
+
+<script>
+(function() {
+    // Create Web Audio context
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playRandomSound() {
+        // Create oscillator for tone
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        // Random frequency between 200-800 Hz
+        const frequency = Math.random() * 600 + 200;
+        oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+
+        // Random waveform
+        const waveforms = ['sine', 'square', 'sawtooth', 'triangle'];
+        oscillator.type = waveforms[Math.floor(Math.random() * waveforms.length)];
+
+        // Connect nodes
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        // Envelope: quick attack, short decay
+        gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + 0.01);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+        // Play for 0.3 seconds
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.3);
+    }
+
+    // Listen for keydown events
+    document.addEventListener('keydown', function(event) {
+        // Prevent default for some keys if needed
+        playRandomSound();
+    });
+})();
+</script>
+
+</body>
+</html>

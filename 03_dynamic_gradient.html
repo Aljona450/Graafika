@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Background Gradient</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(45deg, hsl(315, 84%, 59%), hsl(194, 68%, 76%));
+            transition: background 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        document.addEventListener('mousemove', (e) => {
+            const xPercent = e.clientX / window.innerWidth;
+            const yPercent = e.clientY / window.innerHeight;
+            
+            const hue1 = xPercent * 360;
+            const hue2 = yPercent * 360;
+            
+            document.body.style.background = `linear-gradient(45deg, hsl(${hue1}, 100%, 50%), hsl(${hue2}, 100%, 50%))`;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Z-Index Shuffle</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: #333;
+            position: relative;
+            overflow: hidden;
+        }
+        .card {
+            width: 150px;
+            height: 150px;
+            position: absolute;
+            border: 2px solid #fff;
+            background: rgba(100, 150, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        .card:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" style="top: 100px; left: 100px; background: rgba(255, 0, 0, 0.8);"></div>
+<div class="card" style="top: 120px; left: 120px; background: rgba(0, 255, 0, 0.8);"></div>
+<div class="card" style="top: 140px; left: 140px; background: rgba(0, 0, 255, 0.8);"></div>
+<div class="card" style="top: 160px; left: 180px; background: rgba(255, 255, 0, 0.8);"></div>
+
+<script>
+(function() {
+    let zIndexCounter = 10;
+    const cards = document.querySelectorAll('.card');
+
+    cards.forEach(card => {
+        card.addEventListener('click', function() {
+            zIndexCounter++;
+            this.style.zIndex = zIndexCounter;
+            // Optional: bring to front in DOM order too
+            document.body.appendChild(this);
+        });
+    });
+})();
+</script>
+
+</body>
+</html>

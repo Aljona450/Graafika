@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screen Edge Warp</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            background: #111;
+            overflow: hidden;
+            cursor: default;
+        }
+        #draggable {
+            width: 100px;
+            height: 100px;
+            background: #ff4081;
+            border-radius: 50%;
+            position: absolute;
+            top: 200px;
+            left: 200px;
+            cursor: grab;
+            will-change: transform;
+        }
+        #draggable.grabbing {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body>
+
+<div id="draggable"></div>
+
+<script>
+(function() {
+    const draggable = document.getElementById('draggable');
+    let isDragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+    let currentX = 200;
+    let currentY = 200;
+
+    function onMouseDown(e) {
+        isDragging = true;
+        draggable.classList.add('grabbing');
+        offsetX = e.clientX - currentX;
+        offsetY = e.clientY - currentY;
+    }
+
+    function onMouseMove(e) {
+        if (!isDragging) return;
+        currentX = e.clientX - offsetX;
+        currentY = e.clientY - offsetY;
+
+        // Warp logic: teleport when touching edge
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const objWidth = 100;
+        const objHeight = 100;
+
+        if (currentX < 0) {
+            currentX = width - objWidth;
+        } else if (currentX > width - objWidth) {
+            currentX = 0;
+        }
+
+        if (currentY < 0) {
+            currentY = height - objHeight;
+        } else if (currentY > height - objHeight) {
+            currentY = 0;
+        }
+
+        draggable.style.left = currentX + 'px';
+        draggable.style.top = currentY + 'px';
+    }
+
+    function onMouseUp() {
+        isDragging = false;
+        draggable.classList.remove('grabbing');
+    }
+
+    document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+    document.addEventListener('mouseleave', onMouseUp);
+})();
+</script>
+
+</body>
+</html>

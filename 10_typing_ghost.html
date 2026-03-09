@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Ghost</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        #text-display {
+            font-size: 24px;
+            line-height: 1.5;
+        }
+        .letter {
+            display: inline-block;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+        }
+        .letter.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <input type="text" id="input" placeholder="Start typing...">
+    <div id="text-display"></div>
+    <script>
+        const input = document.getElementById('input');
+        const display = document.getElementById('text-display');
+        let previousLength = 0;
+
+        input.addEventListener('input', () => {
+            const currentText = input.value;
+            const currentLength = currentText.length;
+
+            if (currentLength > previousLength) {
+                // New characters added
+                for (let i = previousLength; i < currentLength; i++) {
+                    const letter = document.createElement('span');
+                    letter.textContent = currentText[i];
+                    letter.className = 'letter';
+                    display.appendChild(letter);
+                    setTimeout(() => {
+                        letter.classList.add('show');
+                    }, (i - previousLength) * 100); // Stagger animation
+                }
+            } else if (currentLength < previousLength) {
+                // Characters removed
+                while (display.children.length > currentLength) {
+                    display.removeChild(display.lastChild);
+                }
+            }
+
+            previousLength = currentLength;
+        });
+    </script>
+</body>
+</html>

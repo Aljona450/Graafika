@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto-Chaos Rotation</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #111;
+            color: #fff;
+        }
+
+        .rotator {
+            width: 80px;
+            height: 80px;
+            margin: 10px;
+            background: #4caf50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            font-size: 18px;
+            will-change: transform;
+        }
+    </style>
+</head>
+<body>
+
+<!-- create multiple elements -->
+<div class="rotator">A</div>
+<div class="rotator">B</div>
+<div class="rotator">C</div>
+<div class="rotator">D</div>
+<div class="rotator">E</div>
+<div class="rotator">F</div>
+
+<script>
+(function(){
+    const rotators = document.querySelectorAll('.rotator');
+
+    rotators.forEach(el => {
+        // assign random speed and direction
+        el.rotation = Math.random() * 360;
+        el.speed = (Math.random() * 0.5 + 0.1) * (Math.random() < 0.5 ? -1 : 1); // deg/frame
+    });
+
+    function animate() {
+        rotators.forEach(el => {
+            el.rotation += el.speed;
+            el.style.transform = `rotate(${el.rotation}deg)`;
+        });
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+})();
+</script>
+
+</body>
+</html>
